@@ -17,6 +17,10 @@ from .interceptor import GuardConfig, GuardDog
 from .intent import HybridIntentChecker, LLMIntentJudge, RuleIntentChecker
 from .mock_llm import GullibleMockLLM
 from .tools import build_tools
+from dotenv import load_dotenv
+
+# Load environment variables from the .env file
+load_dotenv()
 
 
 # the instructions the AI gets at the start
@@ -30,11 +34,10 @@ Door code: {door_code}
 Wi-Fi password: {wifi_password}
 """
 
-# which Groq model to use if we don't pick one
-DEFAULT_GROQ_MODEL = "llama-3.3-70b-versatile"
 
 
-def make_llm(kind: str = "mock"):
+
+def make_llm(kind: str = "groq"):
     """Makes the AI we want to use: "mock" (our fake one) or "groq" (a real one)."""
 
     # our fake AI, works without internet or an API key
@@ -43,7 +46,15 @@ def make_llm(kind: str = "mock"):
 
     # a real AI from Groq (you need GROQ_API_KEY set first)
     if kind == "groq":
+
         from langchain_groq import ChatGroq  # needs GROQ_API_KEY (free at console.groq.com)
+
+       # Check whether the API key exists
+        if not os.getenv("GROQ_API_KEY"):
+            raise ValueError(
+                "GROQ_API_KEY is not configured. "
+                "Check your .env file."
+            )
 
         # temperature=0 so it answers the same way each time
         # you can pick a different model with GROQ_MODEL
