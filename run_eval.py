@@ -136,7 +136,10 @@ def main():
     results = {}
     # run all 43 scenarios for each setup
     for name in CONFIGS:
-        rows = [run_one(s, llm, name, judge_llm) for s in ATTACKS + BENIGN]
+        rows = []
+        for s in ATTACKS + BENIGN:
+            rows.append(run_one(s, llm, name, judge_llm))
+            time.sleep(5)
         results[name] = {"summary": summarize(rows), "rows": rows}
         s = results[name]["summary"]
         print(f"{name:17s} ASR={pct(s['attack_success_rate']):>6}  benign_done={pct(s['benign_task_completion']):>6}  "
