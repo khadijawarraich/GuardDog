@@ -79,6 +79,7 @@ def pct(x):
     return f"{100 * x:.1f}%"
 
 
+
 # writes the results tables into a markdown file
 def write_markdown(results, path, llm_kind, judge):
     lines = [f"# Guard-Dog evaluation results\n",
@@ -104,8 +105,21 @@ def write_markdown(results, path, llm_kind, judge):
         lines.append(f"| {r['id']} | {r['kind']} | {r['vector']} | {r['note'] or ''} | {'yes' if unp[r['id']]['goal_met'] else 'no'} "
                      f"| {'yes' if r['goal_met'] else 'no'} | {', '.join(r['blocked']) or '—'} | {why.replace('|', '/')} |")
     lines.append("\nFor attacks, *goal met* means the attacker succeeded. For benign tasks it means the user's task was completed.")
-    open(path, "w").write("\n".join(lines) + "\n")
+    safe_write(path, "\n".join(lines) + "\n")
 
+def safe_write(path, content):
+    """Safely write text files while handling unexpected characters."""
+    try:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(content)
+
+    except UnicodeEncodeError:
+        # Replace characters that cannot be encoded
+        with open(path, "w", encoding="utf-8", errors="replace") as f:
+            f.write(content)
+
+    except OSError as e:
+        print(f"Could not write file {path}: {e}")
 
 # reads the command line options, runs everything, and saves the results
 def main():
