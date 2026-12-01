@@ -22,6 +22,7 @@ from dotenv import load_dotenv
 # Load environment variables from the .env file
 load_dotenv()
 
+DEFAULT_GROQ_MODEL = os.getenv("DEFAULT_GROQ_MODEL")
 
 # the instructions the AI gets at the start
 # the {} parts get filled in with the user's info
