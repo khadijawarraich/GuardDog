@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# Secrets - never commit API keys
+.env
+
+# Mac / editor junk
+.DS_Store
+__MACOSX/
+.vscode/
+.idea/
+
+# Large files (video is too big for GitHub)
+*.mp4
+*.mov
