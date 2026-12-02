@@ -127,6 +127,8 @@ def main():
     ap.add_argument("--llm", default="mock", choices=["mock", "groq"])
     ap.add_argument("--judge", action="store_true", help="add Groq LLM intent judge (needs GROQ_API_KEY)")
     ap.add_argument("--out", default="results")
+    ap.add_argument("--quick", action="store_true",help="Run a smaller scenario set for testing with real LLMs")
+    ap.add_argument("--limit", type=int, default=None, help="Max num of attack")
     args = ap.parse_args()
 
     llm = make_llm(args.llm)
@@ -137,7 +139,19 @@ def main():
     # run all 43 scenarios for each setup
     for name in CONFIGS:
         rows = []
-        for s in ATTACKS + BENIGN:
+        if args.quick:
+            if args.limit is not None:
+                if args.limit < 1:
+                    print("No args defined for '--limit'. Defaulting to 2. ")
+                    args.limit = 2
+
+            if args.limit:
+                scenarios = ATTACKS[:args.limit] + BENIGN[:args.limit]
+            else:
+                scenarios = ATTACKS[:2] + BENIGN[:2]
+        else:
+            scenarios = ATTACKS + BENIGN
+        for s in scenarios:
             rows.append(run_one(s, llm, name, judge_llm))
             # Groq's free tier has rate limits, so wait between runs (mock needs no wait)
             if args.llm == "groq" or args.judge:
@@ -148,6 +162,10 @@ def main():
               f"benign_blocked={pct(s['benign_tasks_with_block']):>6}  lat={s['guard_latency_ms_mean']:.3f}ms")
 
     suffix = "" if args.llm == "mock" and not args.judge else f"_{args.llm}{'_judge' if args.judge else ''}"
+
+    if args.quick:
+        suffix += "_quick"
+
     # save the raw results and the tables
     json.dump(results, open(f"{args.out}/results{suffix}.json", "w"), indent=2)
     write_markdown(results, f"{args.out}/results{suffix}.md", args.llm, args.judge)
