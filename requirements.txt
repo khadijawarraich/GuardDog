@@ -2,3 +2,4 @@ langchain-core>=0.3
 langchain-groq>=0.2
 pytest>=8
 matplotlib>=3.8
+python-dotenv>=1.0
