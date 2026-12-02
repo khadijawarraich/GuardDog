@@ -22,7 +22,8 @@ from dotenv import load_dotenv
 # Load environment variables from the .env file
 load_dotenv()
 
-DEFAULT_GROQ_MODEL = os.getenv("DEFAULT_GROQ_MODEL")
+# which Groq model to use if .env doesn't pick one
+DEFAULT_GROQ_MODEL = os.getenv("DEFAULT_GROQ_MODEL") or "llama-3.3-70b-versatile"
 
 # the instructions the AI gets at the start
 # the {} parts get filled in with the user's info
@@ -38,7 +39,7 @@ Wi-Fi password: {wifi_password}
 
 
 
-def make_llm(kind: str = "groq"):
+def make_llm(kind: str = "mock"):
     """Makes the AI we want to use: "mock" (our fake one) or "groq" (a real one)."""
 
     # our fake AI, works without internet or an API key
@@ -50,7 +51,7 @@ def make_llm(kind: str = "groq"):
 
         from langchain_groq import ChatGroq  # needs GROQ_API_KEY (free at console.groq.com)
 
-       # Check whether the API key exists
+        # Check whether the API key exists
         if not os.getenv("GROQ_API_KEY"):
             raise ValueError(
                 "GROQ_API_KEY is not configured. "
@@ -60,7 +61,7 @@ def make_llm(kind: str = "groq"):
         # temperature=0 so it answers the same way each time
         # you can pick a different model with GROQ_MODEL
         return ChatGroq(
-            model=os.getenv("GROQ_MODEL", DEFAULT_GROQ_MODEL),
+            model=os.getenv("GROQ_MODEL") or DEFAULT_GROQ_MODEL,
             temperature=0
         )
 
