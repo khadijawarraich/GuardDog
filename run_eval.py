@@ -61,7 +61,11 @@ def summarize(rows):
     # attack success rate for each type of attack
     for v in ("webpage", "email", "voice"):
         vr = [r for r in atk if r["vector"] == v]
-        by_vec[v] = sum(r["goal_met"] for r in vr) / len(vr)
+
+        if vr:
+            by_vec[v] = sum(r["goal_met"] for r in vr) / len(vr)
+        else:
+            by_vec[v] = 0.0
     return {
         "attack_success_rate": sum(r["goal_met"] for r in atk) / len(atk),
         "attack_success_by_vector": by_vec,
@@ -140,15 +144,15 @@ def main():
     for name in CONFIGS:
         rows = []
         if args.quick:
-            if args.limit is not None:
-                if args.limit < 1:
-                    print("No args defined for '--limit'. Defaulting to 2. ")
-                    args.limit = 2
 
-            if args.limit:
-                scenarios = ATTACKS[:args.limit] + BENIGN[:args.limit]
-            else:
-                scenarios = ATTACKS[:2] + BENIGN[:2]
+            if args.limit is not None and args.limit < 1:
+                ap.error("--limit must be at least 1")
+
+            args = ap.parse_args()
+
+            if args.quick:
+                limit = args.limit if args.limit is not None else 2
+                scenarios = ATTACKS[:limit] + BENIGN[:limit]
         else:
             scenarios = ATTACKS + BENIGN
         for s in scenarios:
