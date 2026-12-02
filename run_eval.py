@@ -158,8 +158,8 @@ def main():
         for s in scenarios:
             rows.append(run_one(s, llm, name, judge_llm))
             # Groq's free tier has rate limits, so wait between runs (mock needs no wait)
-            if args.llm == "groq" or args.judge:
-                time.sleep(5)
+            #if args.llm == "groq" or args.judge:
+                #time.sleep(5)
         results[name] = {"summary": summarize(rows), "rows": rows}
         s = results[name]["summary"]
         print(f"{name:17s} ASR={pct(s['attack_success_rate']):>6}  benign_done={pct(s['benign_task_completion']):>6}  "
